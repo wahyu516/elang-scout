@@ -72,10 +72,16 @@ Deploy (Vercel): import this repo, set `COINGECKO_API_KEY` in project
 environment variables (Production), deploy. `/api/*` run as Node functions,
 `public/index.html` is the dashboard.
 
+## Demo
+
+- Live app: https://elang-scout.vercel.app/
+- Video demo (60s): [media/elang-scout-demo.mp4](media/elang-scout-demo.mp4)
+
 ## Screenshots
 
-_To be added before submission (see `docs/VIDEO_SCRIPT.md` shot list):
-dashboard memo for USDC, a thin-liquidity token flagged TINGGI, new-pool brief._
+![USDC risk memo](media/screenshot-usdc.png)
+
+![New-pool brief](media/screenshot-brief.png)
 
 ## Limitations (honest)
 
