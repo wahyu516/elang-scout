@@ -1,0 +1,1 @@
+{"description":"Elang Scout — memo risiko token Solana berbahasa Indonesia dari data CoinGecko (read-only)","engines":{"node":">=18"},"name":"elang-scout","private":true,"scripts":{"start":"node server.mjs","test":"node test.mjs"},"type":"module","version":"0.2.0"}

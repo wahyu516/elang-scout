@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elang Scout — Memo Risiko Token Solana</title>
+<meta name="description" content="Agent Bahasa Indonesia: paste mint Solana, dapat memo risiko grounded dari CoinGecko API (USD+IDR, likuiditas, GT Score, konsentrasi holder). Read-only.">
+<style>
+body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0b1220;color:#e8eefc}
+input{width:100%;padding:.7rem;border-radius:.5rem;border:1px solid #355;background:#121c33;color:#e8eefc;box-sizing:border-box}
+button{padding:.7rem 1.1rem;margin:.5rem .4rem 0 0;border-radius:.5rem;background:#f5b301;border:0;font-weight:700;cursor:pointer}
+button.ghost{background:#1b2a4a;color:#e8eefc}
+pre{white-space:pre-wrap;background:#121c33;padding:1rem;border-radius:.5rem}
+.high{color:#ff7b72}.medium{color:#f5b301}.low{color:#7ee787}.unknown{color:#9fb3d9}
+.card{background:#101a30;border:1px solid #22355e;border-radius:.8rem;padding:1rem;margin-top:1rem}
+small{color:#9fb3d9}a{color:#f5b301}
+</style></head>
+<body>
+<h1>🦅 Elang Scout</h1>
+<p>Tempel mint token Solana, dapat memo risiko dari data <b>CoinGecko</b> (USD + IDR,
+likuiditas pool teraktif, GT Score, konsentrasi holder). Read-only: tanpa trading,
+tanpa private key, tanpa connect wallet.</p>
+<input id="mint" placeholder="Alamat mint Solana (mis. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)">
+<div>
+<button onclick="go()">Analisa</button>
+<button class="ghost" onclick="example('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v')">Contoh: USDC</button>
+<button class="ghost" onclick="example('So11111111111111111111111111111111111111112')">Contoh: wSOL</button>
+<button class="ghost" onclick="brief()">Brief pool baru Solana</button>
+</div>
+<div id="out"></div>
+<div class="card"><h3>Watchlist (tersimpan di browser ini)</h3><div id="watch"></div></div>
+<p><small>Data oleh CoinGecko API. Memo risiko read-only, bukan saran finansial.
+Verifikasi mint resmi sebelum transaksi apa pun.</small></p>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n==null?'tidak tersedia':'$'+Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+let lastMint='';
+function example(m){document.getElementById('mint').value=m;go();}
+async function go(){
+  const m=document.getElementById('mint').value.trim();lastMint=m;
+  const out=document.getElementById('out');out.innerHTML='<p>Mengambil data CoinGecko…</p>';
+  try{
+    const r=await fetch('/api/memo?mint='+encodeURIComponent(m));const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    out.innerHTML='<div class="card"><h2>'+esc(d.name||'?')+' ('+esc(d.symbol||'?')+') — Risiko '+esc(d.risk_level)+'</h2><pre>'+
+    'Harga: '+(d.price_usd!=null?'$'+esc(d.price_usd):'-')+(d.price_idr?' ≈ Rp'+Math.round(d.price_idr).toLocaleString('id-ID'):'')+'\n'+
+    'Likuiditas pool teraktif: '+fmt(d.reserve_usd)+' ('+esc(d.pool_name||'-')+', umur '+(d.pool_age_days!=null?d.pool_age_days.toFixed(1)+' hari':'-')+')\n'+
+    'Volume 24j: '+fmt(d.volume_24h_usd)+' · Perubahan 24j: '+esc(d.change_24h_pct??'-')+'% · Buy/Sell 24j: '+esc(d.buys_24h??'-')+'/'+esc(d.sells_24h??'-')+'\n'+
+    'FDV: '+fmt(d.fdv_usd)+'\n'+
+    'GT Score: '+(d.gt_score!=null?d.gt_score.toFixed(0)+'/100':'-')+' · Holder: '+esc(d.holder_count??'-')+
+    ' · Top-10: '+(d.top10_pct!=null?d.top10_pct.toFixed(1)+'%':'-')+
+    ' · Holder terbesar: '+(d.largest_holder_pct!=null?d.largest_holder_pct.toFixed(2)+'%':'-')+'</pre>'+
+    d.flags.map(f=>'<p class="'+esc(f.level)+'">• '+esc(f.text)+'</p>').join('')+
+    '<button class="ghost" onclick="copyMemo()">Salin teks Telegram</button>'+
+    '<button class="ghost" onclick="addWatch()">+ Watchlist</button>'+
+    '<p><small>'+esc(d.source)+' · '+esc(d.fetched_at)+'<br>'+esc(d.disclaimer)+'</small></p></div>';
+  }catch(e){out.innerHTML='<p class="high">Gagal: '+esc(e.message)+' (data tidak tersedia, tidak ditebak).</p>';}
+}
+async function copyMemo(){
+  const r=await fetch('/api/memo?format=text&mint='+encodeURIComponent(lastMint));
+  await navigator.clipboard.writeText(await r.text());alert('Memo tersalin — siap tempel ke Telegram.');
+}
+async function brief(){
+  const out=document.getElementById('out');out.innerHTML='<p>Memindai pool baru Solana…</p>';
+  try{
+    const r=await fetch('/api/brief');const d=await r.json();if(!r.ok)throw new Error(d.error||r.status);
+    out.innerHTML='<div class="card"><h2>Brief pool baru Solana</h2><p>Dipindai '+d.scanned+
+    ' pool, lolos filter likuiditas ≥ '+fmt(d.min_reserve_usd)+': '+d.passed+'</p>'+
+    (d.items.length?d.items.map((p,i)=>'<p>'+(i+1)+'. <b>'+esc(p.name||'?')+'</b> — likuiditas '+fmt(p.reserve_usd)+
+      ', volume 24j '+fmt(p.volume_24h_usd)+', dibuat '+esc(p.pool_created_at||'-')+'</p>').join('')
+      :'<p>Tidak ada pool baru yang lolos filter saat ini.</p>')+
+    '<p><small>'+esc(d.source)+' · '+esc(d.generated_at)+'<br>'+esc(d.disclaimer)+'</small></p></div>';
+  }catch(e){out.innerHTML='<p class="high">Gagal: '+esc(e.message)+'</p>';}
+}
+function watchList(){try{return JSON.parse(localStorage.getItem('elang-watch')||'[]')}catch{return[]}}
+function renderWatch(){
+  const w=watchList();
+  document.getElementById('watch').innerHTML=w.length
+    ? w.map(m=>'<p><a href="?mint='+encodeURIComponent(m)+'">'+esc(m)+'</a></p>').join('')
+    : '<p><small>Belum ada. Analisa token lalu tekan + Watchlist.</small></p>';
+}
+function addWatch(){
+  if(!lastMint)return;const w=watchList();
+  if(!w.includes(lastMint)){w.push(lastMint);localStorage.setItem('elang-watch',JSON.stringify(w));}
+  renderWatch();
+}
+renderWatch();
+const q=new URLSearchParams(location.search).get('mint');
+if(q){document.getElementById('mint').value=q;go();}
+</script>
+</body></html>
