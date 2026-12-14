@@ -1,7 +1,15 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Elang Scout — Memo Risiko Token Solana</title>
+<title>Elang Scout — Memo Risiko Token Solana | Solana Token Risk Memo</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Elang Scout — Memo Risiko Token Solana">
+<meta property="og:description" content="Paste a Solana mint, get a grounded risk memo from CoinGecko data. Read-only, no hype, English & Indonesian.">
+<meta property="og:url" content="https://elang-scout.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Elang Scout — Solana Token Risk Memo">
+<meta name="twitter:description" content="Honest airdrop & token research. Read-only risk memos, no guaranteed-profit claims.">
 <meta name="description" content="Agent Bahasa Indonesia: paste mint Solana, dapat memo risiko grounded dari CoinGecko API (USD+IDR, likuiditas, GT Score, konsentrasi holder). Read-only.">
 <style>
 body{font-family:system-ui;max-width:760px;margin:2rem auto;padding:0 1rem;background:#0b1220;color:#e8eefc}
@@ -14,8 +22,9 @@ pre{white-space:pre-wrap;background:#121c33;padding:1rem;border-radius:.5rem}
 small{color:#9fb3d9}a{color:#f5b301}
 </style></head>
 <body>
-<h1>🦅 Elang Scout</h1>
-<p>Tempel mint token Solana, dapat memo risiko dari data <b>CoinGecko</b> (USD + IDR,
+<div style="display:flex;justify-content:space-between;align-items:center"><h1>🦅 Elang Scout</h1>
+<button class="ghost" onclick="toggleLang()" id="langBtn">EN</button></div>
+<p id="intro">Tempel mint token Solana, dapat memo risiko dari data <b>CoinGecko</b> (USD + IDR,
 likuiditas pool teraktif, GT Score, konsentrasi holder). Read-only: tanpa trading,
 tanpa private key, tanpa connect wallet.</p>
 <input id="mint" placeholder="Alamat mint Solana (mis. EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v)">
@@ -27,6 +36,20 @@ tanpa private key, tanpa connect wallet.</p>
 </div>
 <div id="out"></div>
 <div class="card"><h3>Watchlist (tersimpan di browser ini)</h3><div id="watch"></div></div>
+
+<div class="card" id="story"><h3 id="storyTitle">Cerita garapan kami</h3>
+<p id="storyBody">Elang Scout lahir dari garapan harian kami: mengecek token dan peluang airdrop satu per satu, membuang yang hype, dan mencatat bukti sumbernya. Situs ini alat bantu riset read-only — bukan janji profit, bukan jaminan eligibilitas airdrop. Kalau kamu mau mulai garapan dari exchange resmi, link referral kami di bawah ini; kami dapat komisi kecil bila kamu daftar lewat link itu, tanpa biaya tambahan untukmu. Selalu verifikasi situs resmi dan jangan pernah kirim private key/seed phrase ke siapa pun.</p>
+<ul>
+<li><a href="https://www.binance.com/join?ref=GRO_28502_0NIFE" rel="nofollow sponsored">Binance</a> — kode GRO_28502_0NIFE</li>
+<li><a href="https://okx.ac/join/PKG6NVYP" rel="nofollow sponsored">OKX</a> — kode PKG6NVYP</li>
+<li><a href="https://www.kucoin.com/r/rf/P4WE1BYL" rel="nofollow sponsored">KuCoin</a> — kode P4WE1BYL</li>
+<li><a href="https://s.mexc.com/referral/qRDO7S2INO" rel="nofollow sponsored">MEXC</a> — kode 12KNmz</li>
+<li><a href="https://www.coinw.com/en_US/register?r=26357828" rel="nofollow sponsored">CoinW</a> — kode 26357828</li>
+<li><a href="https://www.gate.com/id/referral/registry?ref=AlUSVQhb&amp;ref_type=103&amp;page=superRebate" rel="nofollow sponsored">Gate.io</a> — kode AlUSVQhb</li>
+</ul>
+<p><small>Disclosure: link di atas adalah link referral. Trading crypto berisiko; lakukan riset sendiri (DYOR).</small></p></div>
+<footer class="card"><p><b>Elang Scout</b> by Wahyu — honest airdrop &amp; token research, no hype.</p>
+<p><a href="https://x.com/Rasya557">X @Rasya557</a> · <a href="https://t.me/Pemulung_Rupiah">Telegram @Pemulung_Rupiah</a> · <a href="https://github.com/wahyu516">GitHub wahyu516</a> · <a href="https://www.agent.family/listing?id=cmx96u2o5c3ocsc1lvoaphmeh">TermiX jack547.agent</a></p></footer>
 <p><small>Data oleh CoinGecko API. Memo risiko read-only, bukan saran finansial.
 Verifikasi mint resmi sebelum transaksi apa pun.</small></p>
 <script>
@@ -80,8 +103,28 @@ function renderWatch(){
 function addWatch(){
   if(!lastMint)return;const w=watchList();
   if(!w.includes(lastMint)){w.push(lastMint);localStorage.setItem('elang-watch',JSON.stringify(w));}
-  renderWatch();
+  let lang='id';
+function toggleLang(){lang=lang==='id'?'en':'id';document.getElementById('langBtn').textContent=lang==='id'?'EN':'ID';
+document.documentElement.lang=lang;
+document.getElementById('intro').innerHTML=lang==='en'
+?'Paste a Solana token mint and get a risk memo from <b>CoinGecko</b> data (USD + IDR, most-active pool liquidity, GT Score, holder concentration). Read-only: no trading, no private key, no wallet connect.'
+:'Tempel mint token Solana, dapat memo risiko dari data <b>CoinGecko</b> (USD + IDR, likuiditas pool teraktif, GT Score, konsentrasi holder). Read-only: tanpa trading, tanpa private key, tanpa connect wallet.';
+document.getElementById('storyTitle').textContent=lang==='en'?'Our airdrop research story':'Cerita garapan kami';
+document.getElementById('storyBody').textContent=lang==='en'
+?'Elang Scout grew out of our daily airdrop research: checking tokens and opportunities one by one, dropping the hype, and keeping dated sources. This site is a read-only research helper — no profit promises, no guaranteed airdrop eligibility. Exchange referral links below support us at no extra cost to you. Always verify official sites and never share your private key or seed phrase.'
+:'Elang Scout lahir dari garapan harian kami: mengecek token dan peluang airdrop satu per satu, membuang yang hype, dan mencatat bukti sumbernya. Situs ini alat bantu riset read-only — bukan janji profit, bukan jaminan eligibilitas airdrop. Link referral exchange di bawah mendukung kami tanpa biaya tambahan untukmu. Selalu verifikasi situs resmi dan jangan pernah kirim private key/seed phrase ke siapa pun.';}
+renderWatch();
 }
+let lang='id';
+function toggleLang(){lang=lang==='id'?'en':'id';document.getElementById('langBtn').textContent=lang==='id'?'EN':'ID';
+document.documentElement.lang=lang;
+document.getElementById('intro').innerHTML=lang==='en'
+?'Paste a Solana token mint and get a risk memo from <b>CoinGecko</b> data (USD + IDR, most-active pool liquidity, GT Score, holder concentration). Read-only: no trading, no private key, no wallet connect.'
+:'Tempel mint token Solana, dapat memo risiko dari data <b>CoinGecko</b> (USD + IDR, likuiditas pool teraktif, GT Score, konsentrasi holder). Read-only: tanpa trading, tanpa private key, tanpa connect wallet.';
+document.getElementById('storyTitle').textContent=lang==='en'?'Our airdrop research story':'Cerita garapan kami';
+document.getElementById('storyBody').textContent=lang==='en'
+?'Elang Scout grew out of our daily airdrop research: checking tokens and opportunities one by one, dropping the hype, and keeping dated sources. This site is a read-only research helper — no profit promises, no guaranteed airdrop eligibility. Exchange referral links below support us at no extra cost to you. Always verify official sites and never share your private key or seed phrase.'
+:'Elang Scout lahir dari garapan harian kami: mengecek token dan peluang airdrop satu per satu, membuang yang hype, dan mencatat bukti sumbernya. Situs ini alat bantu riset read-only — bukan janji profit, bukan jaminan eligibilitas airdrop. Link referral exchange di bawah mendukung kami tanpa biaya tambahan untukmu. Selalu verifikasi situs resmi dan jangan pernah kirim private key/seed phrase ke siapa pun.';}
 renderWatch();
 const q=new URLSearchParams(location.search).get('mint');
 if(q){document.getElementById('mint').value=q;go();}
